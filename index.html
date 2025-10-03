@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Progressão - Admins</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    .container {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .card {
+      border-radius: 12px;
+      padding: 20px;
+      width: 320px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      margin: 15px;
+      background: #222;
+      transition: 0.3s;
+    }
+
+    .cargo {
+      font-weight: bold;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Cores para os cargos */
+    .iniciante { color: #4caf50; }      /* Verde */
+    .junior { color: #2196f3; }         /* Azul */
+    .senior { color: #9c27b0; }         /* Roxo */
+    .coordenador { color: #ff9800; }    /* Laranja */
+    .mestre { color: #ffd700; }         /* Dourado */
+    
+    /* Cards com borda especial */
+    .card.iniciante { border: 2px solid #4caf50; }
+    .card.junior { border: 2px solid #2196f3; }
+    .card.senior { border: 2px solid #9c27b0; }
+    .card.coordenador { border: 2px solid #ff9800; }
+    .card.mestre { border: 2px solid #ffd700; }
+
+    .progress-container {
+      background: #444;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 25px;
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      background: linear-gradient(90deg, #4caf50, #81c784);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      background: #4caf50;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #388e3c;
+    }
+
+    .info {
+      margin-top: 5px;
+      font-size: 14px;
+      text-align: center;
+      color: #ccc;
+    }
+
+    table {
+      width: 550px;
+      border-collapse: collapse;
+      background: #222;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #333;
+      color: #4caf50;
+    }
+
+    tr:nth-child(even) {
+      background: #2a2a2a;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sistema de Progressão dos Administradores</h1>
+
+  <div class="container" id="admins"></div>
+
+  <h2>🏆 Ranking</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Posição</th>
+        <th>Nome</th>
+        <th>Nível</th>
+        <th>XP</th>
+        <th>Cargo</th>
+      </tr>
+    </thead>
+    <tbody id="ranking"></tbody>
+  </table>
+
+  <script>
+    // Lista de administradores
+    let admins = [
+      { nome: "Mateus", nivel: 1, xp: 0, xpMax: 100 },
+      { nome: "João", nivel: 1, xp: 0, xpMax: 100 },
+      { nome: "Maria", nivel: 1, xp: 0, xpMax: 100 }
+    ];
+
+    // Função para definir cargo baseado no nível
+    function definirCargo(nivel) {
+      if (nivel >= 30) return { titulo: "🏆 Mestre da Administração", classe: "mestre" };
+      if (nivel >= 20) return { titulo: "🟠 Coordenador", classe: "coordenador" };
+      if (nivel >= 10) return { titulo: "🟣 Moderador Sênior", classe: "senior" };
+      if (nivel >= 5) return { titulo: "🔵 Moderador Júnior", classe: "junior" };
+      return { titulo: "🟢 Iniciante", classe: "iniciante" };
+    }
+
+    // Renderiza os cards
+    function renderAdmins() {
+      let container = document.getElementById("admins");
+      container.innerHTML = "";
+
+      admins.forEach((admin, index) => {
+        let cargo = definirCargo(admin.nivel);
+        container.innerHTML += `
+          <div class="card ${cargo.classe}">
+            <h2>${admin.nome}</h2>
+            <div class="progress-container">
+              <div class="progress-bar" id="progress-${index}"></div>
+            </div>
+            <div class="info" id="info-${index}">
+              Nível ${admin.nivel} | XP: ${admin.xp}/${admin.xpMax}
+            </div>
+            <div class="cargo ${cargo.classe}">${cargo.titulo}</div>
+            <button onclick="completarTarefa(${index})">Completar tarefa</button>
+          </div>
+        `;
+      });
+      atualizarRanking();
+    }
+
+    // Função para completar tarefa
+    function completarTarefa(i) {
+      let xpGanho = 20; // cada tarefa vale 20 XP
+      admins[i].xp += xpGanho;
+
+      if (admins[i].xp >= admins[i].xpMax) {
+        admins[i].xp -= admins[i].xpMax;
+        admins[i].nivel++;
+        admins[i].xpMax = Math.floor(admins[i].xpMax * 1.5); // dificuldade crescente
+        let cargoNovo = definirCargo(admins[i].nivel);
+        alert(`🎉 ${admins[i].nome} subiu para o nível ${admins[i].nivel} e virou ${cargoNovo.titulo}!`);
+      }
+
+      atualizarBarra(i);
+      atualizarRanking();
+    }
+
+    // Atualiza a barrinha de um admin
+    function atualizarBarra(i) {
+      let progresso = (admins[i].xp / admins[i].xpMax) * 100;
+      document.getElementById("progress-" + i).style.width = progresso + "%";
+      let cargo = definirCargo(admins[i].nivel);
+      document.getElementById("info-" + i).innerText =
+        `Nível ${admins[i].nivel} | XP: ${admins[i].xp}/${admins[i].xpMax}`;
+    }
+
+    // Atualiza o ranking
+    function atualizarRanking() {
+      let ranking = document.getElementById("ranking");
+      ranking.innerHTML = "";
+
+      let ordenado = [...admins].sort((a, b) => {
+        if (b.nivel === a.nivel) {
+          return b.xp - a.xp;
+        }
+        return b.nivel - a.nivel;
+      });
+
+      ordenado.forEach((admin, i) => {
+        let cargo = definirCargo(admin.nivel);
+        ranking.innerHTML += `
+          <tr>
+            <td>🥇 ${i+1}</td>
+            <td>${admin.nome}</td>
+            <td>${admin.nivel}</td>
+            <td>${admin.xp}/${admin.xpMax}</td>
+            <td class="${cargo.classe}">${cargo.titulo}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // Inicia a página
+    renderAdmins();
+  </script>
+
+</body>
+</html>
